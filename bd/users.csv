@@ -1,0 +1,4 @@
+user_id,username,email,hashed_password,role,is_active,created_at
+1,admin,admin@dubna.ru,hash_admin,admin,true,2026-04-14 00:47:35.602273
+2,editor1,editor1@dubna.ru,hash_editor1,editor,true,2026-04-14 00:47:35.602273
+3,viewer1,viewer1@dubna.ru,hash_viewer1,user,true,2026-04-14 00:47:35.602273

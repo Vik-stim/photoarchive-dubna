@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разметка лиц — Администратор</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f5f7; color: #2d2d2d; min-height: 100vh; }
+
+        header { background: #1a1a2e; color: white; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
+        header h1 { font-size: 18px; font-weight: 600; }
+        header a { color: white; text-decoration: none; font-size: 13px; opacity: 0.7; }
+        header a:hover { opacity: 1; }
+        .admin-badge { background: #e53e3e; color: white; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.5px; margin-left: 10px; }
+
+        .toolbar { padding: 16px 40px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #e8e8e8; background: white; }
+        .back-btn { display: inline-flex; align-items: center; gap: 6px; color: #1a1a2e; text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px; border: 1px solid #e0e0e0; border-radius: 6px; background: white; }
+        .back-btn:hover { background: #f4f5f7; }
+        .toolbar-title { font-size: 14px; color: #555; }
+        .toolbar-title strong { color: #2d2d2d; }
+
+        .saved-banner { background: #d4edda; color: #155724; padding: 12px 40px; font-size: 14px; font-weight: 500; border-bottom: 1px solid #c3e6cb; }
+
+        .content { display: grid; grid-template-columns: 1fr 380px; gap: 0; min-height: calc(100vh - 120px); }
+
+        /* Левая часть — фото */
+        .photo-panel { padding: 24px 32px; background: #1a1a1a; display: flex; align-items: flex-start; justify-content: center; }
+        .photo-wrap { position: relative; display: inline-block; }
+        .photo-wrap img { display: block; max-width: 100%; max-height: calc(100vh - 180px); object-fit: contain; border-radius: 4px; }
+
+        /* Прямоугольники лиц поверх фото */
+        .face-box {
+            position: absolute;
+            border: 3px solid #fc0;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .face-box.recognized { border-color: #48bb78; }
+        .face-box:hover { border-color: #fff; }
+        .face-label {
+            position: absolute;
+            bottom: -26px;
+            left: 0;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .face-label.recognized { background: #276749; }
+        .face-number {
+            position: absolute;
+            top: -22px;
+            left: 0;
+            background: #fc0;
+            color: #000;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 3px;
+            pointer-events: none;
+        }
+        .face-number.recognized { background: #48bb78; color: white; }
+
+        /* Правая часть — список лиц */
+        .faces-panel { background: white; border-left: 1px solid #e8e8e8; padding: 20px; overflow-y: auto; max-height: calc(100vh - 120px); }
+        .faces-panel h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .faces-panel p { font-size: 12px; color: #888; margin-bottom: 16px; }
+
+        .face-item {
+            border: 1.5px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+        .face-item:hover { border-color: #1a1a2e; }
+        .face-item.recognized { border-color: #48bb78; background: #f0fff4; }
+        .face-item.active { border-color: #1a1a2e; box-shadow: 0 0 0 2px rgba(26,26,46,0.15); }
+
+        .face-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .face-num { width: 24px; height: 24px; border-radius: 50%; background: #fc0; color: #000; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .face-num.recognized { background: #48bb78; color: white; }
+        .face-status { font-size: 13px; font-weight: 600; }
+        .face-status.unknown { color: #e53e3e; }
+        .face-status.known { color: #276749; }
+
+        .face-form { display: flex; flex-direction: column; gap: 8px; }
+        .face-form label { font-size: 11px; color: #888; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .input-row { display: flex; gap: 6px; }
+        .input-row select { flex: 1; padding: 7px 10px; border: 1.5px solid #e0e0e0; border-radius: 7px; font-size: 13px; outline: none; background: white; cursor: pointer; }
+        .input-row select:focus { border-color: #1a1a2e; }
+        .input-row input { flex: 1; padding: 7px 10px; border: 1.5px solid #e0e0e0; border-radius: 7px; font-size: 13px; outline: none; }
+        .input-row input:focus { border-color: #1a1a2e; }
+
+        .btn-save { width: 100%; padding: 8px; background: #1a1a2e; color: white; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-save:hover { background: #2d2d50; }
+        .btn-clear { width: 100%; padding: 8px; background: #fee2e2; color: #e53e3e; border: none; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+        .btn-clear:hover { background: #fecaca; }
+
+        .no-faces { text-align: center; padding: 40px 20px; color: #aaa; }
+        .no-faces h3 { font-size: 15px; margin-bottom: 8px; }
+
+        .hint { font-size: 11px; color: #aaa; margin-top: 6px; line-height: 1.5; }
+
+        .divider { border: none; border-top: 1px solid #f0f0f0; margin: 8px 0; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="display:flex; align-items:center; gap:8px;">
+        <a href="/"><h1>Фотоархив · Администрация г. Дубна</h1></a>
+        <span class="admin-badge">ADMIN</span>
+    </div>
+    <a href="/">← Все события</a>
+</header>
+
+{% if saved %}
+<div class="saved-banner">✓ Изменения сохранены успешно!</div>
+{% endif %}
+
+<div class="toolbar">
+    <a class="back-btn" href="/event/{{ photo.event_id }}">← Назад к событию</a>
+    <div class="toolbar-title">
+        Разметка лиц: <strong>{{ photo.filename }}</strong>
+        &nbsp;·&nbsp; {{ photo.event_name }}
+    </div>
+</div>
+
+<div class="content">
+
+    <!-- Левая часть: фото с рамками -->
+    <div class="photo-panel">
+        <div class="photo-wrap" id="photoWrap">
+            <img id="mainPhoto" src="{{ img_url }}" alt="{{ photo.filename }}"
+                 onload="drawFaceBoxes()" style="max-width:100%; max-height:calc(100vh - 180px);">
+
+            {% for face in faces %}
+            <div class="face-box {% if face.person_name %}recognized{% endif %}"
+                 id="box-{{ face.id }}"
+                 data-face-id="{{ face.id }}"
+                 data-top="{{ face.top }}"
+                 data-right="{{ face.right }}"
+                 data-bottom="{{ face.bottom }}"
+                 data-left="{{ face.left }}"
+                 onclick="selectFace({{ loop.index }})"
+                 style="display:none;">
+                <div class="face-number {% if face.person_name %}recognized{% endif %}">{{ loop.index }}</div>
+                <div class="face-label {% if face.person_name %}recognized{% endif %}">
+                    {{ face.person_name or "Неизвестен" }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Правая часть: список лиц для разметки -->
+    <div class="faces-panel">
+        {% if faces %}
+        <h2>Найдено лиц: {{ faces|length }}</h2>
+        <p>Нажми на лицо на фото или на карточку, чтобы выбрать. Укажи имя и сохрани.</p>
+
+        {% for face in faces %}
+        <div class="face-item {% if face.person_name %}recognized{% endif %}" id="item-{{ loop.index }}" onclick="selectFace({{ loop.index }})">
+            <div class="face-item-header">
+                <div class="face-num {% if face.person_name %}recognized{% endif %}">{{ loop.index }}</div>
+                <div class="face-status {% if face.person_name %}known{% else %}unknown{% endif %}">
+                    {% if face.person_name %}{{ face.person_name }}{% else %}Не распознан{% endif %}
+                </div>
+            </div>
+
+            <form method="post" action="/admin/label-face" class="face-form" onclick="event.stopPropagation()">
+                <input type="hidden" name="face_encoding_id" value="{{ face.id }}">
+                <input type="hidden" name="photo_id" value="{{ photo.photo_id }}">
+
+                <label>Выбрать из известных</label>
+                <div class="input-row">
+                    <select id="select-{{ loop.index }}" onchange="syncInput({{ loop.index }})">
+                        <option value="">— выбрать —</option>
+                        {% for person in known_people %}
+                        <option value="{{ person }}" {% if face.person_name == person %}selected{% endif %}>{{ person }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <hr class="divider">
+                <label>Или ввести новое имя</label>
+                <div class="input-row">
+                    <input type="text" name="person_name" id="input-{{ loop.index }}"
+                           value="{{ face.person_name or '' }}"
+                           placeholder="Имя Фамилия"
+                           oninput="clearSelect({{ loop.index }})">
+                </div>
+
+                <p class="hint">Оставь пустым чтобы убрать имя с этого лица.</p>
+                <button type="submit" class="btn-save">💾 Сохранить</button>
+            </form>
+        </div>
+        {% endfor %}
+
+        {% else %}
+        <div class="no-faces">
+            <h3>Лица не обнаружены</h3>
+            <p>На этой фотографии алгоритм HOG не нашёл лиц.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+// ── Позиционирование рамок лиц поверх фото ────────────────────────────────
+function drawFaceBoxes() {
+    const img = document.getElementById('mainPhoto');
+    const wrap = document.getElementById('photoWrap');
+
+    // Реальные размеры изображения (оригинал)
+    const naturalW = img.naturalWidth;
+    const naturalH = img.naturalHeight;
+
+    // Отображаемые размеры
+    const displayW = img.offsetWidth;
+    const displayH = img.offsetHeight;
+
+    const scaleX = displayW / naturalW;
+    const scaleY = displayH / naturalH;
+
+    document.querySelectorAll('.face-box').forEach(box => {
+        const top    = parseInt(box.dataset.top);
+        const right  = parseInt(box.dataset.right);
+        const bottom = parseInt(box.dataset.bottom);
+        const left   = parseInt(box.dataset.left);
+
+        box.style.top    = (top    * scaleY) + 'px';
+        box.style.left   = (left   * scaleX) + 'px';
+        box.style.width  = ((right - left) * scaleX) + 'px';
+        box.style.height = ((bottom - top) * scaleY) + 'px';
+        box.style.display = 'block';
+    });
+}
+
+// Перерисовывать при изменении размера окна
+window.addEventListener('resize', drawFaceBoxes);
+
+// ── Выбор лица ────────────────────────────────────────────────────────────
+function selectFace(index) {
+    // Снимаем active со всех
+    document.querySelectorAll('.face-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.face-box').forEach(el => el.style.borderWidth = '3px');
+
+    // Выделяем нужный
+    const item = document.getElementById('item-' + index);
+    if (item) {
+        item.classList.add('active');
+        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Подсвечиваем рамку на фото
+    document.querySelectorAll('.face-box').forEach(box => {
+        if (box.dataset.faceId) {
+            // найдём по порядку
+        }
+    });
+    const boxes = document.querySelectorAll('.face-box');
+    if (boxes[index - 1]) {
+        boxes[index - 1].style.borderWidth = '5px';
+        boxes[index - 1].style.borderColor = '#fff';
+    }
+}
+
+// Нажатие на рамку — выделяем карточку
+document.querySelectorAll('.face-box').forEach((box, i) => {
+    box.addEventListener('click', () => selectFace(i + 1));
+});
+
+// ── Синхронизация select → input ──────────────────────────────────────────
+function syncInput(index) {
+    const sel = document.getElementById('select-' + index);
+    const inp = document.getElementById('input-' + index);
+    if (sel.value) inp.value = sel.value;
+}
+
+function clearSelect(index) {
+    const sel = document.getElementById('select-' + index);
+    sel.value = '';
+}
+</script>
+
+</body>
+</html>

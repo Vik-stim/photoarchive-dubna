@@ -1,0 +1,2 @@
+photo_id,filename,original_filename,file_path,thumbnail_path,event_id,uploaded_by,upload_date,tags,faces,objects,metadata,file_size,width,height
+1,photo_001.jpg,IMG_5432.JPG,/uploads/events/1/photo_001.jpg,/uploads/events/1/thumbs/photo_001.jpg,1,2,2026-04-14 00:47:37.247824,"праздник,люди,площадь",,,,3145728,4000,3000

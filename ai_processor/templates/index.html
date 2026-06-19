@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фотоархив — Администрация г. Дубна</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f5f7; color: #2d2d2d; min-height: 100vh; }
+
+        header { background: #1a1a2e; color: white; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
+        header h1 { font-size: 18px; font-weight: 600; }
+        header a { color: white; text-decoration: none; font-size: 13px; opacity: 0.7; }
+        header a:hover { opacity: 1; }
+
+        .search-bar { background: white; padding: 20px 40px; border-bottom: 1px solid #e8e8e8; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+        .search-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 200px; }
+        .search-group label { font-size: 11px; color: #999; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+        .search-group input { padding: 9px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+        .search-group input:focus { border-color: #1a1a2e; }
+        .type-group { display: flex; flex-direction: column; gap: 5px; }
+        .type-group label { font-size: 11px; color: #999; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+        .type-group select { padding: 9px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 14px; outline: none; background: white; cursor: pointer; }
+        .search-btn { padding: 9px 24px; background: #1a1a2e; color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500; height: 40px; }
+        .search-btn:hover { background: #2d2d50; }
+
+        .toolbar { padding: 16px 40px 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .toolbar-left { display: flex; align-items: center; gap: 12px; }
+        .toolbar-title { font-size: 13px; color: #888; }
+        .toolbar-title strong { color: #2d2d2d; }
+        .sort-group { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #888; }
+        .sort-group select { padding: 5px 10px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; outline: none; background: white; cursor: pointer; }
+        .back-btn { display: inline-flex; align-items: center; gap: 6px; color: #1a1a2e; text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px; border: 1px solid #e0e0e0; border-radius: 6px; background: white; }
+        .back-btn:hover { background: #f4f5f7; }
+
+        .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; padding: 16px 40px 40px; }
+        .event-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; text-decoration: none; color: inherit; display: block; }
+        .event-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        .event-cover { width: 100%; height: 180px; object-fit: cover; background: #f0f0f0; display: block; }
+        .event-cover-placeholder { width: 100%; height: 180px; background: linear-gradient(135deg, #e8e8e8, #f4f4f4); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .event-body { padding: 14px 16px; }
+        .event-name { font-size: 14px; font-weight: 600; color: #2d2d2d; margin-bottom: 4px; line-height: 1.4; }
+        .event-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+        .event-date { font-size: 12px; color: #888; }
+        .event-count { font-size: 12px; color: #888; background: #f4f5f7; padding: 2px 8px; border-radius: 20px; }
+
+        .photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; padding: 16px 40px 40px; }
+        .photo-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; }
+        .photo-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        .photo-img { width: 100%; height: 180px; object-fit: cover; display: block; cursor: pointer; background: #f0f0f0; }
+        .photo-placeholder { width: 100%; height: 180px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #bbb; font-size: 12px; }
+        .photo-body { padding: 12px 14px; }
+        .photo-filename { font-size: 12px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .photo-event { font-size: 11px; color: #888; margin-bottom: 8px; }
+        .photo-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 10px; min-height: 20px; }
+        .tag { background: #f0f0f0; color: #555; padding: 2px 7px; border-radius: 20px; font-size: 11px; }
+        .tag.person { background: #e8f0fe; color: #1a56db; }
+        .photo-actions { display: flex; gap: 6px; }
+        .btn-open { flex: 1; padding: 6px 0; background: #f4f5f7; color: #2d2d2d; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+        .btn-open:hover { background: #e8e8e8; }
+        .btn-download { flex: 1; padding: 6px 0; background: #1a1a2e; color: white; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+        .btn-download:hover { background: #2d2d50; }
+        .btn-admin { flex: 1; padding: 6px 0; background: #fff3cd; color: #856404; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; text-align: center; text-decoration: none; display: block; }
+        .btn-admin:hover { background: #ffeaa7; }
+
+        .date-hint { font-size: 12px; color: #aaa; padding: 0 40px 8px; }
+
+        .empty { text-align: center; padding: 80px 40px; color: #aaa; }
+        .empty h2 { font-size: 18px; margin-bottom: 8px; color: #888; }
+        .empty p { font-size: 14px; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal img { max-width: 92vw; max-height: 92vh; border-radius: 8px; object-fit: contain; }
+        .modal-close { position: absolute; top: 20px; right: 28px; color: white; font-size: 28px; cursor: pointer; opacity: 0.8; }
+        .modal-close:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/"><h1>Фотоархив &nbsp;·&nbsp; Администрация г. Дубна</h1></a>
+    <a href="/">← Все события</a>
+</header>
+
+<div class="search-bar">
+    <form method="get" action="/search" style="display:contents">
+        <div class="search-group">
+            <label>Поисковый запрос</label>
+            <input type="text" name="q" value="{{ query }}" placeholder="Имя, тег, объект, дата (27.03.26)..." autofocus>
+        </div>
+        <div class="type-group">
+            <label>Тип поиска</label>
+            <select name="type">
+                <option value="all"    {% if search_type == 'all'    %}selected{% endif %}>Везде</option>
+                <option value="person" {% if search_type == 'person' %}selected{% endif %}>По человеку</option>
+                <option value="tag"    {% if search_type == 'tag'    %}selected{% endif %}>По тегу</option>
+                <option value="object" {% if search_type == 'object' %}selected{% endif %}>По объекту</option>
+                <option value="event"  {% if search_type == 'event'  %}selected{% endif %}>По событию</option>
+                <option value="date"   {% if search_type == 'date'   %}selected{% endif %}>По дате</option>
+            </select>
+        </div>
+        <button type="submit" class="search-btn">Найти</button>
+    </form>
+</div>
+
+{% if search_type == 'date' or (view == 'search' and not query) %}
+<div class="date-hint">Форматы даты: 27.03.26 · 27.03.2026 · 27.03 · 03.2026 · 2026</div>
+{% endif %}
+
+{% if view == "events" %}
+
+<div class="toolbar">
+    <div class="toolbar-title">Всего событий: <strong>{{ events|length }}</strong></div>
+    <div class="sort-group">
+        Сортировка:
+        <select onchange="window.location='/?sort='+this.value">
+            <option value="date_desc" {% if sort == 'date_desc' %}selected{% endif %}>Сначала новые</option>
+            <option value="date_asc"  {% if sort == 'date_asc'  %}selected{% endif %}>Сначала старые</option>
+            <option value="name_asc"  {% if sort == 'name_asc'  %}selected{% endif %}>По названию А-Я</option>
+            <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>По названию Я-А</option>
+        </select>
+    </div>
+</div>
+
+{% if events %}
+<div class="events-grid">
+    {% for event in events %}
+    <a class="event-card" href="/event/{{ event.event_id }}">
+        {% if event.cover_photo_id %}
+        <img class="event-cover" src="/photo/{{ event.cover_photo_id }}/image" alt="{{ event.name }}"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="event-cover-placeholder" style="display:none">📁</div>
+        {% else %}
+        <div class="event-cover-placeholder">📁</div>
+        {% endif %}
+        <div class="event-body">
+            <div class="event-name">{{ event.name }}</div>
+            <div class="event-meta">
+                <span class="event-date">{{ event.date or 'Дата не указана' }}</span>
+                <span class="event-count">{{ event.photo_count }} фото</span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <h2>Нет событий</h2>
+    <p>Загрузи папку с фото через inbox/</p>
+</div>
+{% endif %}
+
+{% elif view == "event_detail" %}
+
+<div class="toolbar">
+    <div class="toolbar-left">
+        <a class="back-btn" href="/">← Назад</a>
+        <div class="toolbar-title">
+            <strong>{{ event_name }}</strong>
+            {% if event_date %}&nbsp;·&nbsp; {{ event_date }}{% endif %}
+            &nbsp;·&nbsp; {{ total }} фото
+        </div>
+    </div>
+</div>
+
+{% if results %}
+<div class="photos-grid">
+    {% for photo in results %}
+    <div class="photo-card">
+        <img class="photo-img" src="{{ photo.img_url }}" alt="{{ photo.filename }}"
+             onclick="openModal('{{ photo.img_url }}')"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="photo-placeholder" style="display:none">Недоступно</div>
+        <div class="photo-body">
+            <div class="photo-filename">{{ photo.filename }}</div>
+            <div class="photo-tags">
+                {% if photo.person_name %}<span class="tag person">{{ photo.person_name }}</span>{% endif %}
+                {% if photo.tags %}{% for tag in photo.tags.split(',') %}{% if tag.strip() %}<span class="tag">{{ tag.strip() }}</span>{% endif %}{% endfor %}{% endif %}
+            </div>
+            <div class="photo-actions">
+                <a class="btn-open" href="{{ photo.img_url }}" target="_blank">Открыть</a>
+                <a class="btn-download" href="/download/{{ photo.photo_id }}">Скачать</a>
+                <a class="btn-admin" href="/admin/photo/{{ photo.photo_id }}" title="Разметить лица">✏️ Разметить</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty"><h2>Нет фотографий</h2></div>
+{% endif %}
+
+{% elif view == "search" %}
+
+<div class="toolbar">
+    <div class="toolbar-left">
+        <a class="back-btn" href="/">← Все события</a>
+        {% if query %}
+        <div class="toolbar-title">По запросу <strong>«{{ query }}»</strong> найдено: <strong>{{ total }}</strong></div>
+        {% endif %}
+    </div>
+</div>
+
+{% if results %}
+<div class="photos-grid">
+    {% for photo in results %}
+    <div class="photo-card">
+        <img class="photo-img" src="{{ photo.img_url }}" alt="{{ photo.filename }}"
+             onclick="openModal('{{ photo.img_url }}')"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="photo-placeholder" style="display:none">Недоступно</div>
+        <div class="photo-body">
+            <div class="photo-filename">{{ photo.filename }}</div>
+            <div class="photo-event">{{ photo.event_name }}</div>
+            <div class="photo-tags">
+                {% if photo.person_name %}<span class="tag person">{{ photo.person_name }}</span>{% endif %}
+                {% if photo.tags %}{% for tag in photo.tags.split(',') %}{% if tag.strip() %}<span class="tag">{{ tag.strip() }}</span>{% endif %}{% endfor %}{% endif %}
+            </div>
+            <div class="photo-actions">
+                <a class="btn-open" href="{{ photo.img_url }}" target="_blank">Открыть</a>
+                <a class="btn-download" href="/download/{{ photo.photo_id }}">Скачать</a>
+                <a class="btn-admin" href="/admin/photo/{{ photo.photo_id }}" title="Разметить лица">✏️ Разметить</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% elif query %}
+<div class="empty"><h2>Ничего не найдено</h2><p>Попробуй другой запрос или формат даты: 27.03.26 · 27.03 · 2026</p></div>
+{% else %}
+<div class="empty"><h2>Введи запрос для поиска</h2></div>
+{% endif %}
+
+{% endif %}
+
+<div class="modal" id="modal" onclick="closeModal()">
+    <span class="modal-close">✕</span>
+    <img id="modal-img" src="" alt="">
+</div>
+
+<script>
+function openModal(src) {
+    document.getElementById('modal-img').src = src;
+    document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>

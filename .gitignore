@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+fail.env
+
+# Данные и фото
+ai_processor/done/
+ai_processor/inbox/
+ai_processor/errors/
+ai_processor/uploads/
+ai_processor/training_faces/
+ai_processor/inbox.log
+
+# Модели YOLOv8 (слишком большие)
+*.pt
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Временные файлы Word
+~$*
+
+# Прочее
+PROJECT_CONTEXT.md
+PROJECT_CONTEXT_1.md
+.DS_Store
