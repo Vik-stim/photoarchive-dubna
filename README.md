@@ -21,7 +21,7 @@
 
 **Frontend:** React 18, inline styles
 
-**AI/ML:** face_recognition (Dlib HOG+CNN), YOLOv8 (Ultralytics), OpenCV, Pillow
+**AI/ML:** face_recognition (Dlib HOG+CNN), YOLOv8 (Ultralytics), Pillow, scikit-learn
 
 **Инфраструктура:** Yandex Cloud, Ubuntu 24.04, Nginx, systemd, SSL Let's Encrypt
 
